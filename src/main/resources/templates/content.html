@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>글</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.1.3/css/bootstrap.min.css">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom mb-4">
+    <div class="container">
+        <a class="navbar-brand font-weight-bold" href="/contents">맑은 기술 CMS</a>
+
+        <div class="ml-auto">
+            <div sec:authorize="isAuthenticated()" class="d-flex align-items-center">
+        <span class="mr-3 text-muted small">
+            안녕하세요, <b sec:authentication="name">사용자</b>님
+        </span>
+                <form th:action="@{/logout}" method="POST" style="display:inline;">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">로그아웃</button>
+                </form>
+            </div>
+
+            <div sec:authorize="isAnonymous()">
+                <button type="button" class="btn btn-outline-primary btn-sm"
+                        onclick="location.href='/login'">로그인</button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <article>
+
+                <input type="hidden" id="content-id" th:value="${article.id}">
+
+                <header class="mb-4">
+                    <h1 class="fw-bolder mb-1" th:text="${article.title}"></h1>
+                    <div class="text-muted fst0italic mb-2"
+                         th:text="|Posted on ${#temporals.format(article.createDate , 'yyyy-MM-dd:HH:mm:ss')}|"></div>
+                    <div th:if="${article.lastModifiedDate != null && article.lastModifiedDate.isAfter(article.createDate)}"
+                         class="text-muted fst-italic mb-2"
+                         th:text="|Last Updated: ${#temporals.format(article.lastModifiedDate, 'yyyy-MM-dd HH:mm')}|"></div>
+                </header>
+                <section class="mb-5">
+                    <p class="fs-5 mb-4" th:text="${article.description}"></p>
+                </section>
+
+                <div class="mt-3">
+                    <a th:href="@{/contents}" class="btn btn-primary btn-sm">목록</a>
+
+                    <th:block th:if="${#authentication.name == article.createBy or #authorization.expression('hasRole(''ADMIN'')')}">
+                        <button type="button" id="modify-btn"
+                                th:onclick="|location.href='@{/new-content?id={articleId}(articleId=${article.id})}'|"
+                                class="btn btn-primary btn-sm">수정</button>
+                        <button type="button" id="delete-btn" class="btn btn-secondary btn-sm">삭제</button>
+                    </th:block>
+                </div>
+
+            </article>
+        </div>
+    </div>
+</div>
+
+<script src="/js/content.js"></script>
+
+</body>
+</html>
